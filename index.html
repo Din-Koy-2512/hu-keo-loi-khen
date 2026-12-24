@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hũ Kẹo Lời Khen ♡</title>
+  <meta name="description" content="Một hũ kẹo pastel nhỏ xinh chứa đầy những lời khen ngọt ngào dành tặng riêng cho em." />
+
+  <!-- Google Fonts hỗ trợ tiếng Việt hoàn chỉnh -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nền hoa & ánh sáng lấp lánh trôi nhẹ -->
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- Hiệu ứng pháo tim / lấp lánh khi mở kẹo -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Thanh điều khiển trên cùng -->
+  <header class="top-bar">
+    <div class="top-bar-left">
+      <button id="musicToggleBtn" class="pill-btn" type="button" aria-label="Bật hoặc tắt hộp nhạc du dương" title="Hộp nhạc du dương">
+        <span class="btn-icon music-icon" aria-hidden="true">♪</span>
+        <span class="btn-text" id="musicBtnLabel">Nhạc hộp</span>
+      </button>
+      <button id="sfxToggleBtn" class="pill-btn icon-only active" type="button" aria-label="Bật hoặc tắt âm thanh hiệu ứng" title="Âm thanh lắc hũ & mở giấy">
+        <span id="sfxIcon" aria-hidden="true">🔊</span>
+      </button>
+    </div>
+
+    <div class="top-bar-right">
+      <button id="secretLetterBtn" class="pill-btn secret-btn locked" type="button" title="Mở đủ kẹo để mở khóa bức thư bí mật">
+        <span aria-hidden="true">💌</span>
+        <span class="btn-text" id="secretBtnLabel">Thư bí mật</span>
+      </button>
+      <button id="collectionBtn" class="pill-btn" type="button" aria-label="Mở sổ sưu tập kẹo">
+        <span aria-hidden="true">🍬</span>
+        <span class="btn-text">Sổ kẹo</span>
+        <span class="badge-count" id="progressBadge">0/36</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="main-stage">
+    <section class="hero-copy">
+      <div class="eyebrow-tag">
+        <span class="sparkle">✦</span>
+        <span id="eyebrowText">Gửi riêng cho người thương</span>
+        <span class="sparkle">✦</span>
+      </div>
+      <h1 class="main-title" id="mainTitle">Hũ Kẹo Lời Khen</h1>
+      <p class="subtitle" id="mainSubtitle">
+        Mỗi khi mệt, buồn hay chỉ muốn nghe điều ngọt ngào — hãy lắc hũ lấy một viên nhé ♡
+      </p>
+    </section>
+
+    <!-- Bộ lọc vị kẹo theo tâm trạng -->
+    <nav class="mood-filters" aria-label="Chọn vị kẹo theo tâm trạng">
+      <button class="mood-pill active" data-category="all" type="button">
+        <span>🎀</span> Tất cả vị
+      </button>
+      <button class="mood-pill" data-category="sweet" type="button">
+        <span>🍓</span> Ngọt ngào
+      </button>
+      <button class="mood-pill" data-category="warm" type="button">
+        <span>🍑</span> Ấm áp
+      </button>
+      <button class="mood-pill" data-category="playful" type="button">
+        <span>✨</span> Dễ thương
+      </button>
+      <button class="mood-pill" data-category="comfort" type="button">
+        <span>🌸</span> Dỗ dành
+      </button>
+    </nav>
+
+    <!-- Sân khấu Hũ Kẹo Thủy Tinh -->
+    <section class="jar-stage">
+      <div class="jar-glow" aria-hidden="true"></div>
+
+      <div id="jarWrapper" class="jar-wrapper" role="button" tabindex="0" aria-label="Chạm để lắc hũ và rút một viên kẹo lời khen">
+        <!-- Viên kẹo bay ra khỏi miệng hũ -->
+        <div id="flyingCandy" class="flying-candy" aria-hidden="true"></div>
+
+        <!-- Nắp hũ thủy tinh (nhấc lên khi rút kẹo) -->
+        <div id="jarLid" class="jar-lid" aria-hidden="true">
+          <svg viewBox="0 0 280 86" class="lid-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lidMainGrad" x1="55" y1="12" x2="225" y2="76" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFD1DC"/>
+                <stop offset="45%" stop-color="#F7A8BD"/>
+                <stop offset="100%" stop-color="#E88AA5"/>
+              </linearGradient>
+              <linearGradient id="lidKnobGrad" x1="118" y1="4" x2="162" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF0F5"/>
+                <stop offset="55%" stop-color="#F9B8C9"/>
+                <stop offset="100%" stop-color="#E27E9B"/>
+              </linearGradient>
+              <linearGradient id="lidRimGrad" x1="58" y1="60" x2="222" y2="80" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FCE4EC"/>
+                <stop offset="50%" stop-color="#F48FB1"/>
+                <stop offset="100%" stop-color="#EC7096"/>
+              </linearGradient>
+            </defs>
+            <!-- Núm tròn trên nắp -->
+            <ellipse cx="140" cy="18" rx="22" ry="13" fill="url(#lidKnobGrad)" stroke="#E3829E" stroke-width="1.5"/>
+            <ellipse cx="133" cy="14" rx="8" ry="4" fill="#FFFFFF" opacity="0.65"/>
+            <rect x="131" y="27" width="18" height="10" rx="4" fill="#E689A4"/>
+            <!-- Thân nắp vòm nhẹ -->
+            <path d="M64 56 C64 38, 92 33, 140 33 C188 33, 216 38, 216 56 L216 66 C216 70, 212 73, 206 73 L74 73 C68 73, 64 70, 64 66 Z" fill="url(#lidMainGrad)" stroke="#DF7B98" stroke-width="1.5"/>
+            <!-- Ánh bóng trên nắp -->
+            <path d="M84 44 C105 38, 132 37, 155 39" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+            <!-- Viền dưới nắp -->
+            <rect x="58" y="64" width="164" height="14" rx="7" fill="url(#lidRimGrad)" stroke="#DB7493" stroke-width="1.5"/>
+            <line x1="72" y1="70" x2="208" y2="70" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+          </svg>
+        </div>
+
+        <!-- Thân hũ thủy tinh + Canvas kẹo vật lý bên trong -->
+        <div class="jar-body-container">
+          <!-- Lớp nền thủy tinh phía sau -->
+          <svg viewBox="0 0 280 320" class="jar-svg jar-svg-back" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="jarBackGrad" x1="30" y1="20" x2="250" y2="300" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+                <stop offset="50%" stop-color="#FFF0F5" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#FFD8E4" stop-opacity="0.55"/>
+              </linearGradient>
+            </defs>
+            <!-- Cổ & thân hũ -->
+            <path d="M74 10 L206 10 L206 38 C206 54, 250 68, 252 108 L252 252 C252 288, 224 308, 184 308 L96 308 C56 308, 28 288, 28 252 L28 108 C30 68, 74 54, 74 38 Z" fill="url(#jarBackGrad)"/>
+            <!-- Đáy thủy tinh dày -->
+            <ellipse cx="140" cy="292" rx="88" ry="12" fill="#F8BBD0" opacity="0.28"/>
+          </svg>
+
+          <!-- Canvas chứa các viên kẹo rơi và nảy theo vật lý -->
+          <canvas id="jarCanvas" width="280" height="320" aria-hidden="true"></canvas>
+
+          <!-- Lớp thủy tinh phía trước (ánh sáng phản chiếu, ruy băng & nhãn) -->
+          <svg viewBox="0 0 280 320" class="jar-svg jar-svg-front" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="glassStroke" x1="28" y1="10" x2="252" y2="308" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+                <stop offset="40%" stop-color="#F6C1D1" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#E799B2" stop-opacity="0.8"/>
+              </linearGradient>
+              <linearGradient id="glassShineLeft" x1="46" y1="95" x2="72" y2="265" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.8"/>
+                <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="ribbonGrad" x1="70" y1="26" x2="210" y2="46" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F48FB1"/>
+                <stop offset="50%" stop-color="#FF8FAB"/>
+                <stop offset="100%" stop-color="#E56B8F"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Viền thân thủy tinh -->
+            <path d="M74 10 L206 10 L206 38 C206 54, 250 68, 252 108 L252 252 C252 288, 224 308, 184 308 L96 308 C56 308, 28 288, 28 252 L28 108 C30 68, 74 54, 74 38 Z" stroke="url(#glassStroke)" stroke-width="3.2"/>
+
+            <!-- Vệt sáng thủy tinh cong bên trái -->
+            <path d="M48 112 C48 92, 58 80, 74 72" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" opacity="0.75"/>
+            <path d="M46 132 L46 244 C46 266, 62 282, 84 287" stroke="url(#glassShineLeft)" stroke-width="7" stroke-linecap="round"/>
+
+            <!-- Vệt sáng mảnh bên phải -->
+            <path d="M234 114 L234 236 C234 256, 222 272, 204 282" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+
+            <!-- Cổ hũ có viền ren thủy tinh -->
+            <path d="M72 20 Q140 27 208 20" stroke="#FFFFFF" stroke-width="2" opacity="0.7"/>
+
+            <!-- Dải ruy băng hồng buộc quanh cổ hũ -->
+            <path d="M70 30 Q140 42 210 30 L210 42 Q140 54 70 42 Z" fill="url(#ribbonGrad)" stroke="#D95D82" stroke-width="1"/>
+            <!-- Nơ ruy băng xinh xắn -->
+            <g transform="translate(140, 44)">
+              <!-- Hai dây nơ rủ xuống -->
+              <path d="M-3 4 C-14 18, -22 30, -26 42 L-15 39 L-12 47 C-7 32, -2 18, 0 6 Z" fill="#F07A9E"/>
+              <path d="M3 4 C14 18, 22 30, 26 42 L15 39 L12 47 C7 32, 2 18, 0 6 Z" fill="#E6698F"/>
+              <!-- Hai cánh nơ -->
+              <path d="M-2 0 C-22 -14, -36 -4, -30 9 C-24 18, -8 10, -2 2 Z" fill="#FF9EB8" stroke="#DB6388" stroke-width="1.2"/>
+              <path d="M2 0 C22 -14, 36 -4, 30 9 C24 18, 8 10, 2 2 Z" fill="#FF8FAB" stroke="#DB6388" stroke-width="1.2"/>
+              <!-- Nút giữa nơ -->
+              <circle cx="0" cy="2" r="6" fill="#FF7597" stroke="#D95D82" stroke-width="1.2"/>
+            </g>
+          </svg>
+
+          <!-- Nhãn giấy treo trên hũ kẹo -->
+          <div class="jar-tag" aria-hidden="true">
+            <span class="jar-tag-hole"></span>
+            <span class="jar-tag-text" id="jarTagText">Dành tặng Em ♡</span>
+          </div>
+        </div>
+
+        <!-- Bóng đổ dưới đáy hũ -->
+        <div class="jar-shadow" aria-hidden="true"></div>
+      </div>
+
+      <!-- Nút hành động chính -->
+      <div class="jar-controls">
+        <button id="drawCandyBtn" class="primary-cta" type="button">
+          <span class="cta-sparkle" aria-hidden="true">✨</span>
+          <span>Lắc hũ lấy một viên kẹo</span>
+          <span class="cta-sparkle" aria-hidden="true">🍬</span>
+        </button>
+        <p class="tap-hint" id="tapHint">Chạm vào hũ, bấm nút hoặc lắc nhẹ điện thoại nhé</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Thẻ Lời Khen khi mở kẹo -->
+  <div id="noteOverlay" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="noteText">
+    <div class="note-card-wrap">
+      <div id="noteCard" class="note-card">
+        <button id="closeNoteBtn" class="modal-close-btn" type="button" aria-label="Đóng thẻ lời khen">✕</button>
+
+        <div class="note-header">
+          <span id="noteCategoryBadge" class="note-category-badge">🍓 Kẹo Dâu Hồng</span>
+          <span id="noteNumber" class="note-number">#01 / 36</span>
+        </div>
+
+        <div class="note-ornament" aria-hidden="true">
+          <span></span><i>♡</i><span></span>
+        </div>
+
+        <blockquote id="noteText" class="note-text">
+          Nụ cười của em có năng lực siêu nhiên thật đấy...
+        </blockquote>
+
+        <div class="note-signature" id="noteSignature">— Anh của em ♡</div>
+
+        <div class="note-actions">
+          <button id="favoriteBtn" class="note-action-btn fav-btn" type="button">
+            <span class="fav-heart" aria-hidden="true">♡</span>
+            <span id="favBtnLabel">Yêu thích</span>
+          </button>
+          <button id="saveCardBtn" class="note-action-btn" type="button" title="Tải ảnh thẻ lời khen về máy">
+            <span aria-hidden="true">📸</span>
+            <span>Lưu ảnh</span>
+          </button>
+          <button id="drawAnotherBtn" class="note-action-btn primary-mini" type="button">
+            <span aria-hidden="true">🍬</span>
+            <span>Viên khác</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ngăn kéo Sổ Sưu Tập Kẹo -->
+  <div id="drawerOverlay" class="drawer-overlay" aria-hidden="true">
+    <aside class="collection-drawer" role="dialog" aria-modal="true" aria-label="Sổ sưu tập kẹo lời khen">
+      <div class="drawer-header">
+        <div>
+          <h2>Sổ Kẹo Của Em</h2>
+          <p id="drawerProgressText">Đã mở 0 / 36 viên kẹo ngọt</p>
+        </div>
+        <button id="closeDrawerBtn" class="modal-close-btn static-close" type="button" aria-label="Đóng sổ kẹo">✕</button>
+      </div>
+
+      <div class="progress-bar-track">
+        <div id="drawerProgressFill" class="progress-bar-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="secretBanner" class="secret-banner">
+        <div class="secret-banner-icon">💌</div>
+        <div class="secret-banner-info">
+          <strong id="secretBannerTitle">Bức thư bí mật dưới đáy hũ</strong>
+          <span id="secretBannerDesc">Mở thêm 5 viên kẹo nữa để mở khóa nhé!</span>
+        </div>
+        <button id="openSecretFromBannerBtn" class="mini-unlock-btn" type="button" hidden>Đọc ngay</button>
+      </div>
+
+      <div class="drawer-tabs">
+        <button class="drawer-tab active" data-tab="opened" type="button">Đã mở (<span id="openedTabCount">0</span>)</button>
+        <button class="drawer-tab" data-tab="favorites" type="button">Yêu thích ♡ (<span id="favTabCount">0</span>)</button>
+      </div>
+
+      <div id="collectionList" class="collection-list"></div>
+
+      <div class="drawer-footer">
+        <button id="openCustomizeBtn" class="text-link-btn" type="button">
+          ✎ Tùy chỉnh tên / thêm lời khen riêng
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal Bức Thư Bí Mật -->
+  <div id="secretOverlay" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="secretLetterTitle">
+    <div class="secret-letter-card">
+      <button id="closeSecretBtn" class="modal-close-btn" type="button" aria-label="Đóng bức thư">✕</button>
+      <div class="wax-seal" aria-hidden="true">♡</div>
+      <p class="letter-eyebrow">Bức thư giấu dưới đáy hũ kẹo</p>
+      <h2 id="secretLetterTitle" class="letter-title">Bức thư nhỏ giấu dưới đáy hũ</h2>
+      <div id="secretLetterBody" class="letter-body"></div>
+      <p id="secretLetterClosing" class="letter-closing"></p>
+      <div class="letter-sign" id="secretLetterSign">— Anh của em ♡</div>
+    </div>
+  </div>
+
+  <!-- Modal Tùy chỉnh nhanh (tên người yêu & thêm lời khen mới) -->
+  <div id="customizeOverlay" class="modal-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Tùy chỉnh hũ kẹo">
+    <div class="customize-card">
+      <button id="closeCustomizeBtn" class="modal-close-btn" type="button" aria-label="Đóng tùy chỉnh">✕</button>
+      <h2>Tùy Chỉnh Hũ Kẹo</h2>
+      <p class="customize-sub">Thay đổi nhãn trên hũ hoặc thêm lời khen của riêng hai bạn (tự động lưu trong trình duyệt).</p>
+
+      <form id="customizeForm" class="customize-form">
+        <label class="field-group">
+          <span>Nhãn treo trên hũ kẹo</span>
+          <input id="inputJarTag" type="text" maxlength="28" placeholder="VD: Dành tặng Bé Mèo ♡" />
+        </label>
+
+        <label class="field-group">
+          <span>Chữ ký cuối mỗi lời khen</span>
+          <input id="inputSignature" type="text" maxlength="32" placeholder="VD: — Anh của em ♡" />
+        </label>
+
+        <div class="divider-line"></div>
+
+        <label class="field-group">
+          <span>Thêm một viên kẹo lời khen mới</span>
+          <textarea id="inputNewCompliment" rows="3" maxlength="240" placeholder="Viết thêm một câu nịnh siêu ngọt dành riêng cho người ấy..."></textarea>
+        </label>
+
+        <label class="field-group">
+          <span>Chọn vị cho viên kẹo mới</span>
+          <select id="inputNewCategory">
+            <option value="sweet">🍓 Kẹo Dâu Hồng — Ngọt ngào</option>
+            <option value="warm">🍑 Kẹo Đào Sữa — Ấm áp</option>
+            <option value="playful">✨ Kẹo Bơ Kem — Dễ thương</option>
+            <option value="comfort">🌸 Kẹo Oải Hương — Dỗ dành</option>
+          </select>
+        </label>
+
+        <div class="customize-actions">
+          <button id="resetCustomBtn" class="note-action-btn" type="button">Khôi phục mặc định</button>
+          <button class="note-action-btn primary-mini" type="submit">Lưu thay đổi ♡</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast thông báo nhỏ xinh -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="compliments.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
